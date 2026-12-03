@@ -287,7 +287,7 @@
 
     /* Media fit for all media elements - default to cover */
     .media-fit-cover :is(img, video, iframe, .deferred-media__poster-image) {
-      object-fit: cover;
+      object-fit: contain;
       width: 100%;
       height: 100%;
     }
@@ -325,7 +325,7 @@
     ::view-transition-new(gallery-item-close) {
       height: 100%;
       width: 100%;
-      object-fit: cover;
+      object-fit: contain;
       object-position: var(--gallery-media-focal-point, center);
     }
   {% endcapture %}
@@ -728,7 +728,7 @@
 
     img {
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
       border-radius: var(--media-radius);
       aspect-ratio: var(--aspect-ratio);
     }
