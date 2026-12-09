@@ -243,11 +243,11 @@
           "static": true,
           "settings": {
             "media_type": "image",
-            "image": "shopify://shop_images/01-collection_ly-rock_hi-power.png",
+            "image": "shopify://shop_images/collection_ly-rock.webp",
             "link": "",
             "video_loop": true,
             "video_autoplay": false,
-            "image_position": "cover",
+            "image_position": "contain",
             "video_position": "cover"
           },
           "blocks": {}
