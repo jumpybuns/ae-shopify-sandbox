@@ -243,7 +243,7 @@
           "static": true,
           "settings": {
             "media_type": "image",
-            "image": "shopify://shop_images/collection_ly-rock.webp",
+            "image": "shopify://shop_images/Blizz_collection.png",
             "link": "",
             "video_loop": true,
             "video_autoplay": false,
@@ -331,7 +331,7 @@
                   "type": "text",
                   "name": "t:names.heading",
                   "settings": {
-                    "text": "<h1>LY-ROCK HI POWER Overload Distortion</h1>",
+                    "text": "<h1>GERVANA Spring Dimension Station</h1>",
                     "width": "fit-content",
                     "max_width": "normal",
                     "alignment": "left",
@@ -356,7 +356,7 @@
                 "text_WpXhQM": {
                   "type": "text",
                   "settings": {
-                    "text": "<p><strong>High-power distortion and overdrive effects</strong> The <strong>LY-ROCK HI POWER Overload Distortion</strong> pedal delivers intense <strong>Distortion</strong> and <strong>OVERDRIVE</strong> tones for aggressive guitar sounds. Perfect for rock and metal players seeking powerful, dynamic audio output.</p>",
+                    "text": "<p>This is one of the 7 new die-cast aluminum enclosure dual-footswitch effects pedals launched by Gervana. It combines a delay pedal and a reverb pedal, each with 4 knobs. The color of the knobs matches that of the indicator lights, making it easy to use.For the delay section: This pedal is not a simple replica of the commonly seen PT2399 integrated circuit delay.</p>",
                     "width": "100%",
                     "max_width": "normal",
                     "alignment": "left",
