@@ -429,7 +429,7 @@
                   "name": "Button",
                   "settings": {
                     "label": "More Details",
-                    "link": "shopify://products/ly-rock-fredman-guitar-distortion-effect-pedal-be-od-double-channel-manual-rock-heavy-distortion-pedal-effect-true-bypass",
+                    "link": "shopify://products/ly-rock-br0wne-protein-electric-guitar-overdrive-distortion-pedal-original-clone",
                     "open_in_new_tab": false,
                     "style_class": "button-custom",
                     "custom_button_background": "{{ settings.color_palette.foreground }}",
