@@ -19,6 +19,7 @@ import { shortTitle, descriptionFromTitle } from './productText.js';
 import { normalizeBrand, brandMatches, extractAeId } from './catalogUtil.js';
 import { loadTagRules, buildTags, stripHtml } from './tagRules.js';
 import { markedUpPrice } from './pricing.js';
+import { cutoutToShopify } from './imageCutout.js';
 
 // Re-exported so existing imports from catalogImporter.js keep working.
 export { normalizeBrand, brandMatches, extractAeId };
@@ -57,10 +58,14 @@ function parseMarkup() {
  *                  product if AliExpress's Brand Name doesn't match.
  *   dryRun         do every check, but write nothing to Shopify.
  *   force          import even if the brand is missing/mismatched.
+ *   removeBg       replace the MAIN image with a transparent-background PNG
+ *                  (see src/imageCutout.js). If it fails the product is not
+ *                  created, so a rerun can fix it; a created product's images
+ *                  cannot be swapped by any script here.
  *   seen           Set of AliExpress ids already handled in this run.
  */
 export async function importAeProduct(inputId, options = {}) {
-  const { expectedBrand = null, dryRun = false, force = false, publish = false, seen = new Set() } = options;
+  const { expectedBrand = null, dryRun = false, force = false, publish = false, removeBg = false, seen = new Set() } = options;
   const result = { inputId: String(inputId), status: 'failed', reason: '' };
 
   try {
@@ -145,8 +150,20 @@ export async function importAeProduct(inputId, options = {}) {
     if (dryRun) {
       seen.add(aeProductId);
       result.status = 'dry-run';
-      result.reason = 'checks passed; would create a DRAFT product';
+      result.reason = 'checks passed; would create a DRAFT product' +
+        (removeBg && ae.images.length ? ' (main image background would be removed)' : '');
       return result;
+    }
+
+    // --- Main image: optional background removal ---------------------
+    // Runs before the product exists, so a failure here creates nothing.
+    let images = ae.images;
+    if (removeBg && images.length) {
+      const cut = await cutoutToShopify(images[0], `ae-${aeProductId}-main`);
+      images = [cut.url, ...images.slice(1)];
+      result.imageNote = cut.kept
+        ? 'main image kept (no subject found to cut out)'
+        : 'main image background removed';
     }
 
     // --- Create the product ------------------------------------------
@@ -159,7 +176,7 @@ export async function importAeProduct(inputId, options = {}) {
       // else Shopify's default.
       vendor: expectedBrand || ae.vendorName || undefined,
       tags: buildTags(expectedBrand, `${ae.title} ${stripHtml(ae.descriptionHtml)}`, tagRules),
-      images: ae.images,
+      images,
       optionName: 'Style',
       variants: ae.variants.map((v, i) => ({
         optionValue: labels[i],
@@ -215,12 +232,13 @@ export async function importAeProduct(inputId, options = {}) {
 
     seen.add(aeProductId);
     result.status = 'created';
-    result.reason = 'created as DRAFT with AE mapping';
+    result.reason = 'created as DRAFT with AE mapping' + (result.imageNote ? `; ${result.imageNote}` : '');
     if (publish) {
       // Mapping is already written, so a publish failure leaves a valid draft.
       try {
         await activateAndPublish(shopifyProduct.id);
-        result.reason = 'created, ACTIVE and published to the Online Store, with AE mapping';
+        result.reason = 'created, ACTIVE and published to the Online Store, with AE mapping' +
+          (result.imageNote ? `; ${result.imageNote}` : '');
       } catch (e) {
         result.reason += ` (publish FAILED: ${e.message}; run scripts/publishProducts.mjs later)`;
       }

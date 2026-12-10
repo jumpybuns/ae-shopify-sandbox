@@ -105,7 +105,16 @@ Use for a one-off. For more than a few, use section 4.
    "ACTIVE but NOT on Online Store".
 
 **Flags:** `--dry-run`, `--force` (import despite a brand mismatch or missing
-brand), `--publish`, `--brand`.
+brand), `--publish`, `--brand`, `--remove-bg`.
+
+**`--remove-bg`** replaces the **main image only** with a transparent-background
+PNG. Shopify's own background tool has no API, so remove.bg does the removal and
+the PNG is uploaded to Shopify. Set `REMOVE_BG_API_KEY` in `.env`
+(`REMOVE_BG_SIZE` defaults to `auto`; remove.bg's own default is a 0.25 MP
+preview). It costs remove.bg credits, so it does not run on `--dry-run`. If the
+removal fails the product is **not created** (no script here can swap a created
+product's images), so fix the cause and re-run. An image with no cut-out subject
+keeps its original. It applies only to newly imported products.
 
 ---
 

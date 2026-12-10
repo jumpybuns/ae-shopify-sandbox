@@ -12,6 +12,8 @@
 //   --brand   only import if AliExpress's "Brand Name" matches
 //   --dry-run run every check, write nothing to Shopify
 //   --force   import even if the brand is missing or doesn't match
+//   --remove-bg  replace the MAIN image with a transparent-background PNG
+//                (needs REMOVE_BG_API_KEY; see src/imageCutout.js). Not run on --dry-run.
 //
 // Writes two metafields (namespace must be >= 3 chars, hence "ae_sync"):
 //   Product-level:  ae_sync.product_id  = the AliExpress product id
@@ -27,10 +29,11 @@
 
 import 'dotenv/config';
 import { importAeProduct, extractAeId } from '../src/catalogImporter.js';
+import { assertRemoveBgConfigured } from '../src/imageCutout.js';
 
 const argv = process.argv.slice(2);
 let target = null;
-const opts = { expectedBrand: null, dryRun: false, force: false, publish: false };
+const opts = { expectedBrand: null, dryRun: false, force: false, publish: false, removeBg: false };
 
 for (let i = 0; i < argv.length; i++) {
   const a = argv[i];
@@ -38,6 +41,7 @@ for (let i = 0; i < argv.length; i++) {
   else if (a === '--dry-run') opts.dryRun = true;
   else if (a === '--force') opts.force = true;
   else if (a === '--publish') opts.publish = true;
+  else if (a === '--remove-bg') opts.removeBg = true;
   else if (!target && !a.startsWith('--')) target = a;
   else {
     console.error(`Unknown argument: ${a}`);
@@ -53,6 +57,10 @@ if (!aeProductId) {
 if (!opts.dryRun && !process.env.SHOPIFY_LOCATION_ID) {
   console.error('SHOPIFY_LOCATION_ID is not set in .env (run: node scripts/getLocationId.mjs). Use --dry-run to check without it.');
   process.exit(2);
+}
+
+if (opts.removeBg && !opts.dryRun) {
+  try { assertRemoveBgConfigured(); } catch (e) { console.error(e.message); process.exit(2); }
 }
 
 console.log(`[importProduct] ${opts.dryRun ? '(dry run) ' : ''}importing AliExpress product ${aeProductId}...`);

@@ -12,6 +12,7 @@
 //   node scripts/importCatalog.mjs --publish            # also set ACTIVE + publish to Online Store (default: DRAFT)
 //   node scripts/importCatalog.mjs --force              # import despite brand mismatch
 //   node scripts/importCatalog.mjs --delay 1500         # ms between products (default 750)
+//   node scripts/importCatalog.mjs --remove-bg          # main image -> transparent PNG (needs REMOVE_BG_API_KEY; not run on --dry-run)
 //
 // Catalog file format (see catalog/catalog.txt):
 //   [Brand Name]
@@ -26,15 +27,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { importAeProduct, extractAeId, normalizeBrand } from '../src/catalogImporter.js';
 import { parseCatalog } from '../src/catalogFile.js';
+import { assertRemoveBgConfigured } from '../src/imageCutout.js';
 
 // --- args --------------------------------------------------------------
 const argv = process.argv.slice(2);
-const flags = { dryRun: false, force: false, publish: false, only: [], file: 'catalog/catalog.txt', delay: 750 };
+const flags = { dryRun: false, force: false, publish: false, removeBg: false, only: [], file: 'catalog/catalog.txt', delay: 750 };
 for (let i = 0; i < argv.length; i++) {
   const a = argv[i];
   if (a === '--dry-run') flags.dryRun = true;
   else if (a === '--force') flags.force = true;
   else if (a === '--publish') flags.publish = true;
+  else if (a === '--remove-bg') flags.removeBg = true;
   else if (a === '--only') flags.only.push(argv[++i]);
   else if (a === '--file') flags.file = argv[++i];
   else if (a === '--delay') flags.delay = parseInt(argv[++i], 10);
@@ -72,6 +75,10 @@ if (total === 0) {
   process.exit(0);
 }
 
+if (flags.removeBg && !flags.dryRun) {
+  try { assertRemoveBgConfigured(); } catch (e) { console.error(e.message); process.exit(2); }
+}
+
 if (!flags.dryRun && !process.env.SHOPIFY_LOCATION_ID) {
   console.error('SHOPIFY_LOCATION_ID is not set in .env (run: node scripts/getLocationId.mjs). Use --dry-run to check without it.');
   process.exit(2);
@@ -95,6 +102,7 @@ for (const section of activeSections) {
       dryRun: flags.dryRun,
       force: flags.force,
       publish: flags.publish,
+      removeBg: flags.removeBg,
       seen,
     });
     results.push({ brandSection: section.brand, line: entry.line, ...r });

@@ -445,3 +445,56 @@ export async function activateAndPublish(productId) {
     throw new Error(`publishablePublish userErrors: ${JSON.stringify(pub.publishablePublish.userErrors)}`);
   }
 }
+
+/**
+ * Uploads image bytes to Shopify's staged storage and returns the
+ * `resourceUrl`, which productSet accepts as a file's `originalSource`.
+ * Use it for images that exist only in memory, such as a background-removed
+ * PNG. Needs write_files or write_products.
+ *
+ * `deps` exists so tests can run without a network: { graphql, fetchImpl }.
+ */
+export async function uploadStagedImage(bytes, filename, mimeType = 'image/png', deps = {}) {
+  const graphql = deps.graphql || graphqlRequest;
+  const fetchImpl = deps.fetchImpl || fetch;
+
+  const data = await graphql(
+    `mutation($input: [StagedUploadInput!]!) {
+      stagedUploadsCreate(input: $input) {
+        stagedTargets { url resourceUrl parameters { name value } }
+        userErrors { field message }
+      }
+    }`,
+    {
+      input: [{
+        filename,
+        mimeType,
+        httpMethod: 'POST',
+        resource: 'IMAGE',
+        fileSize: String(bytes.byteLength),
+      }],
+    }
+  );
+
+  const userErrors = data?.stagedUploadsCreate?.userErrors || [];
+  if (userErrors.length) {
+    throw new Error(`stagedUploadsCreate userErrors: ${JSON.stringify(userErrors)}`);
+  }
+  const target = data?.stagedUploadsCreate?.stagedTargets?.[0];
+  if (!target?.url || !target?.resourceUrl) {
+    throw new Error('stagedUploadsCreate returned no upload target');
+  }
+
+  // The storage endpoint needs the returned parameters first, in order, and
+  // the file as the last field.
+  const form = new FormData();
+  for (const p of target.parameters || []) form.append(p.name, p.value);
+  form.append('file', new Blob([bytes], { type: mimeType }), filename);
+
+  const res = await fetchImpl(target.url, { method: 'POST', body: form });
+  if (!res.ok) {
+    const text = await res.text().catch(() => '');
+    throw new Error(`staged upload failed (HTTP ${res.status}): ${text.slice(0, 200)}`);
+  }
+  return target.resourceUrl;
+}
