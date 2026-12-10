@@ -47,14 +47,15 @@
     "palette_primary_button_text": "{{ settings.color_palette.background }}",
     "palette_primary_button_border": "{{ settings.color_palette.background }}",
     "primary_button_border_width": 1,
-    "button_border_radius_primary": 100,
+    "button_border_radius_primary": 8,
     "type_font_button_primary": "body",
     "button_text_case_primary": "default",
     "palette_secondary_button_background": "{{ settings.color_palette.background }}",
     "palette_secondary_button_text": "{{ settings.color_palette.foreground }}",
     "palette_secondary_button_border": "{{ settings.color_palette.background }}",
     "secondary_button_border_width": 2,
-    "pills_border_radius": 40,
+    "button_border_radius_secondary": 8,
+    "pills_border_radius": 8,
     "cart_type": "drawer",
     "cart_thumbnail_border": "none",
     "cart_thumbnail_border_width": 0,
@@ -89,6 +90,14 @@
     "variant_button_border_width": 1,
     "variant_button_radius": 100,
     "variant_button_width": "equal-width-buttons",
+    "sections": {
+      "password-footer": {
+        "type": "password-footer",
+        "settings": {
+          "background_color": ""
+        }
+      }
+    },
     "content_for_index": [],
     "color_palette": {
       "background": "#181913",
