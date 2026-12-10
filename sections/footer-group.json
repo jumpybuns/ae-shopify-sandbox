@@ -158,7 +158,7 @@
               "settings": {
                 "menu": "footer",
                 "heading": "Shop",
-                "menu_spacing": 12,
+                "menu_spacing": 32,
                 "show_as_accordion": false,
                 "accordion_icon": "caret",
                 "accordion_dividers": false,
