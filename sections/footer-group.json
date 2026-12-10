@@ -197,6 +197,7 @@
             "menu_wjn6YT": {
               "type": "menu",
               "name": "t:names.menu",
+              "disabled": true,
               "settings": {
                 "menu": "",
                 "heading": "Our story",
