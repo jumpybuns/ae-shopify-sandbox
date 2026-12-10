@@ -243,11 +243,11 @@
           "static": true,
           "settings": {
             "media_type": "image",
-            "image": "shopify://shop_images/01-collection_ly-rock_hi-power.png",
-            "link": "",
+            "image": "shopify://shop_images/Sf0c9b3f024fb440a903e9b3ca461856ek_8554e2c5-96a2-42d4-ad93-23d4278ddb4f.webp",
+            "link": "shopify://products/gervana-xinhai-reverb-and-delay-guitar-pedal",
             "video_loop": true,
             "video_autoplay": false,
-            "image_position": "cover",
+            "image_position": "contain",
             "video_position": "cover"
           },
           "blocks": {}
@@ -331,7 +331,7 @@
                   "type": "text",
                   "name": "t:names.heading",
                   "settings": {
-                    "text": "<h1>LY-ROCK HI POWER Overload Distortion</h1>",
+                    "text": "<h1>GERVANA Spring Dimension Station</h1>",
                     "width": "fit-content",
                     "max_width": "normal",
                     "alignment": "left",
@@ -356,7 +356,7 @@
                 "text_WpXhQM": {
                   "type": "text",
                   "settings": {
-                    "text": "<p><strong>High-power distortion and overdrive effects</strong> The <strong>LY-ROCK HI POWER Overload Distortion</strong> pedal delivers intense <strong>Distortion</strong> and <strong>OVERDRIVE</strong> tones for aggressive guitar sounds. Perfect for rock and metal players seeking powerful, dynamic audio output.</p>",
+                    "text": "<p>This is one of the 7 new die-cast aluminum enclosure dual-footswitch effects pedals launched by Gervana. It combines a delay pedal and a reverb pedal, each with 4 knobs. The color of the knobs matches that of the indicator lights, making it easy to use.For the delay section: This pedal is not a simple replica of the commonly seen PT2399 integrated circuit delay.</p>",
                     "width": "100%",
                     "max_width": "normal",
                     "alignment": "left",
@@ -429,7 +429,7 @@
                   "name": "Button",
                   "settings": {
                     "label": "More Details",
-                    "link": "shopify://products/ly-rock-fredman-guitar-distortion-effect-pedal-be-od-double-channel-manual-rock-heavy-distortion-pedal-effect-true-bypass",
+                    "link": "shopify://products/ly-rock-br0wne-protein-electric-guitar-overdrive-distortion-pedal-original-clone",
                     "open_in_new_tab": false,
                     "style_class": "button-custom",
                     "custom_button_background": "{{ settings.color_palette.foreground }}",

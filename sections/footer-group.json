@@ -158,7 +158,7 @@
               "settings": {
                 "menu": "footer",
                 "heading": "Shop",
-                "menu_spacing": 12,
+                "menu_spacing": 32,
                 "show_as_accordion": false,
                 "accordion_icon": "caret",
                 "accordion_dividers": false,
@@ -197,6 +197,7 @@
             "menu_wjn6YT": {
               "type": "menu",
               "name": "t:names.menu",
+              "disabled": true,
               "settings": {
                 "menu": "",
                 "heading": "Our story",
@@ -263,11 +264,11 @@
           "type": "social-links",
           "settings": {
             "icon_color": "",
-            "facebook_url": "https://www.facebook.com",
-            "instagram_url": "https://www.instagram.com",
-            "youtube_url": "https://www.youtube.com",
-            "tiktok_url": "https://www.tiktok.com",
-            "twitter_url": "https://www.twitter.com",
+            "facebook_url": "",
+            "instagram_url": "",
+            "youtube_url": "",
+            "tiktok_url": "",
+            "twitter_url": "",
             "threads_url": "",
             "linkedin_url": "",
             "bluesky_url": "",
