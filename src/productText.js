@@ -41,7 +41,7 @@ export function descriptionFromTitle(full) {
   return t ? `<p>${esc(t)}</p>` : '';
 }
 
-function plainText(html) {
+export function plainText(html) {
   return String(html || '')
     .replace(/<[^>]*>/g, ' ')
     .replace(/&nbsp;/g, ' ')
@@ -54,18 +54,57 @@ function plainText(html) {
     .trim();
 }
 
+// Attributes that carry AliExpress page layout. The theme owns PDP styling.
+const LAYOUT_ATTR = /\s+(?:class|id|style|width|height|bgcolor|background|align|data-[\w-]+)\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi;
+// Elements that hold nothing once images and styling are gone.
+const EMPTY_EL = /<(a|p|div|span|strong|b|em|i|u|font|center|section|article|li|ul|ol|h[1-6]|table|tbody|thead|tr|td|th|figure|figcaption)\b[^>]*>(?:\s|&nbsp;|<br\s*\/?>)*<\/\1>/gi;
+
 /**
- * AliExpress `detail` is HTML written for their product page. Keep the
- * markup Shopify can store, and drop embedded script, SVG, and event handlers.
+ * AliExpress `detail` is HTML written for their product page. It is mostly
+ * banner images with some text between them. Keep the text and its basic
+ * structure; drop images and other media, embedded script, SVG, event handlers,
+ * and the inline layout that would fight the theme.
  */
 export function sanitizeDescriptionHtml(html) {
   let s = String(html || '');
   if (!s.trim()) return '';
+
+  // Active content.
   s = s.replace(/<(script|style|iframe|object|embed|svg|foreignObject)\b[^>]*>[\s\S]*?<\/\1>/gi, '');
   s = s.replace(/<\/?(?:script|style|iframe|object|embed|svg|foreignObject|link|meta|base)\b[^>]*>/gi, '');
   s = s.replace(/\s+on[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '');
   s = s.replace(/(\s(?:href|src|xlink:href)\s*=\s*)(['"])\s*javascript:[^'"]*\2/gi, '$1$2$2');
-  return s.trim();
+
+  // Images and other media. A space, not nothing: inline icons sit between
+  // words, and removing them outright would join the words.
+  s = s.replace(/<(picture|video|audio|canvas|map)\b[^>]*>[\s\S]*?<\/\1>/gi, ' ');
+  s = s.replace(/<\/?(?:img|source|track|area|picture|video|audio|canvas|map)\b[^>]*>/gi, ' ');
+
+  // Page layout attributes, only inside tags so text is never touched.
+  s = s.replace(/<[a-z][^>]*>/gi, (tag) => tag.replace(LAYOUT_ATTR, ''));
+
+  // Wrappers left empty by the removals, then runaway line breaks. They become
+  // a space because `<span> </span>` is often the only gap between two words.
+  let prev;
+  do {
+    prev = s;
+    s = s.replace(EMPTY_EL, ' ');
+  } while (s !== prev);
+  s = s.replace(/[ \t]{2,}/g, ' ');
+  s = s.replace(/(?:<br\s*\/?>\s*){3,}/gi, '<br><br>');
+  s = s.replace(/^(?:\s|&nbsp;|<br\s*\/?>)+|(?:\s|&nbsp;|<br\s*\/?>)+$/gi, '');
+
+  return plainText(s) ? s.trim() : '';
+}
+
+/**
+ * True when `current` is the description this tool imported, ignoring images
+ * and markup: its text matches the cleaned AliExpress body. Text a person
+ * rewrote will not match.
+ */
+export function isImportedDescription(currentHtml, cleanAeHtml) {
+  const a = plainText(currentHtml);
+  return !!a && a === plainText(cleanAeHtml);
 }
 
 /**
