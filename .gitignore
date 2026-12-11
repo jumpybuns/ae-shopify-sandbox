@@ -3,3 +3,8 @@
 /dist
 # local backups written before bulk edits
 backups/
+
+# local SQLite databases (hold AliExpress tokens and order data)
+*.db
+*.db-shm
+*.db-wal
