@@ -1,4 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 // A single SQLite file is plenty for a sandbox. Swap for Postgres later
 // without changing much else — the shape of these tables is the same
@@ -9,7 +11,14 @@ import { DatabaseSync } from 'node:sqlite';
 // dependencies to install (no prebuild-install, no compiled binary).
 // Requires Node >= 22.5. It logs an "experimental" warning on startup —
 // that's expected and harmless.
-const db = new DatabaseSync('sandbox.db');
+//
+// The path is anchored to the repo root rather than the working directory, so
+// scripts, the auth helper and the server all read and write the same file no
+// matter where they are launched from. Set DB_PATH to use a different file.
+const dbPath = process.env.DB_PATH
+  ? resolve(process.env.DB_PATH)
+  : resolve(dirname(fileURLToPath(import.meta.url)), '..', 'sandbox.db');
+const db = new DatabaseSync(dbPath);
 db.exec('PRAGMA journal_mode = WAL');
 
 db.exec(`
