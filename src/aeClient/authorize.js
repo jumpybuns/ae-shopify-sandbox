@@ -15,9 +15,16 @@
 // process.env.AE_* lookup below silently comes back undefined, which is
 // exactly what produced "client_id=undefined&redirect_uri=undefined" in
 // the consent URL.
-import 'dotenv/config';
+import { config as loadEnv } from 'dotenv';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
 import http from 'node:http';
 import { exchangeCode } from './aeAuth.js';
+
+// Load the repo-root .env regardless of the current working directory the
+// script is invoked from (dotenv/config only loads .env from process.cwd()).
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+loadEnv({ path: path.resolve(__dirname, '../../.env') });
 
 const PORT = process.env.AUTH_PORT || 4100;
 const CALLBACK_PATH = '/ae/callback';
