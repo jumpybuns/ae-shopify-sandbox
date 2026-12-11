@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { descriptionFromTitle, sanitizeDescriptionHtml, isTitlePlaceholder, isImportedDescription } from './productText.js';
+import { descriptionFromTitle, sanitizeDescriptionHtml, isTitlePlaceholder, isImportedDescription, plainText } from './productText.js';
 
 const title = 'Gervana Bingzi Overdrive Effect Pedal';
 
@@ -35,6 +35,27 @@ test('sanitizeDescriptionHtml keeps words apart when an inline image sat between
 test('sanitizeDescriptionHtml keeps a space that lives in an otherwise empty span', () => {
   const clean = sanitizeDescriptionHtml('<p>our<span> </span>PSU-SB<span> </span>DC supply</p>');
   assert.match(clean, /our\s+PSU-SB\s+DC supply/);
+});
+
+test('plainText treats &#x27;, &#39; and a plain apostrophe as the same text', () => {
+  const a = plainText("<p>If you didn&#x27;t receive it</p>");
+  assert.equal(a, "If you didn't receive it");
+  assert.equal(plainText("<p>didn&#39;t &amp; won&apos;t&nbsp;go &#169;</p>"), "didn't & won't go ©");
+  assert.equal(plainText("<p>didn't</p>"), a.replace('If you ', '').replace(' receive it', ''));
+  assert.equal(plainText('<p>&unknown; &#99999999999;</p>'), '&unknown; &#99999999999;');
+});
+
+test('an earlier import with an escaped apostrophe is still recognized as ours', () => {
+  const cleanAe = sanitizeDescriptionHtml('<p>If you didn&#x27;t receive it</p><p><img src="a.jpg"></p>');
+  const stored = '<p>If you didn\'t receive it</p><p><img src="a.jpg" slate-data-type="image"></p>';
+  assert.equal(isImportedDescription(stored, cleanAe), true);
+});
+
+test('isImportedDescription ignores named entities, control characters and tag spacing', () => {
+  assert.equal(isImportedDescription('<p>the song\u2019s tempo \u00d7 \u00bc</p>', '<p>the song&rsquo;s tempo &times; &frac14;</p>'), true);
+  assert.equal(isImportedDescription('<p>power onFV04</p>', '<p>power on\u0001FV04</p>'), true);
+  assert.equal(isImportedDescription('<p>DRIVE Classic</p>', '<p>DRIVEClassic</p>'), true);
+  assert.equal(isImportedDescription('<p>hand written</p>', '<p>from aliexpress</p>'), false);
 });
 
 test('sanitizeDescriptionHtml returns empty for an image-only body', () => {

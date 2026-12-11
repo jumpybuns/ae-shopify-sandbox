@@ -1,3 +1,5 @@
 .env
 /node_modules
 /dist
+# local backups written before bulk edits
+backups/

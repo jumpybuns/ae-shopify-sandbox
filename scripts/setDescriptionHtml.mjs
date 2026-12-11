@@ -132,8 +132,17 @@ for (const p of imported) {
     skipped++;
     console.log(`- already clean   ${label}`);
   } else if (!isTitlePlaceholder(current, ae.title) && !isImportedDescription(current, target)) {
-    skipped++;
-    console.log(`- skip, description already edited   ${label}`);
+    // Hand-edited text stays as it is, but images break the product page, so
+    // strip those in place.
+    const stripped = hasMedia(current) ? sanitizeDescriptionHtml(current) : '';
+    if (stripped && stripped !== current.trim()) {
+      would++;
+      console.log(`- edited text kept, images removed   ${label}`);
+      await write(p, stripped);
+    } else {
+      skipped++;
+      console.log(`- skip, description already edited   ${label}`);
+    }
   } else {
     would++;
     console.log(`- => "${snippet(target)}"   ${label}`);

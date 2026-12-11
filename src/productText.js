@@ -41,15 +41,29 @@ export function descriptionFromTitle(full) {
   return t ? `<p>${esc(t)}</p>` : '';
 }
 
+const NAMED_ENTITIES = {
+  nbsp: ' ', lt: '<', gt: '>', quot: '"', apos: "'", amp: '&',
+  lsquo: '\u2018', rsquo: '\u2019', ldquo: '\u201c', rdquo: '\u201d',
+  ndash: '\u2013', mdash: '\u2014', hellip: '\u2026', bull: '\u2022', middot: '\u00b7',
+  times: '\u00d7', plusmn: '\u00b1', deg: '\u00b0', micro: '\u00b5',
+  frac12: '\u00bd', frac14: '\u00bc', frac34: '\u00be',
+  copy: '\u00a9', reg: '\u00ae', trade: '\u2122', laquo: '\u00ab', raquo: '\u00bb',
+};
+
+/**
+ * Visible text of some HTML, for comparing two versions of a description.
+ * Entities are decoded in one pass so `&#x27;`, `&#39;` and a plain `'` all
+ * compare equal. AliExpress writes the first form; Shopify stores the last.
+ */
 export function plainText(html) {
   return String(html || '')
     .replace(/<[^>]*>/g, ' ')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&(?:#x([0-9a-f]+)|#(\d+)|([a-z][a-z0-9]*));/gi, (m, hex, dec, name) => {
+      if (name) return NAMED_ENTITIES[name.toLowerCase()] ?? m;
+      const cp = hex ? parseInt(hex, 16) : parseInt(dec, 10);
+      try { return String.fromCodePoint(cp); } catch { return m; }
+    })
+    .replace(/\u00a0/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -103,8 +117,11 @@ export function sanitizeDescriptionHtml(html) {
  * rewrote will not match.
  */
 export function isImportedDescription(currentHtml, cleanAeHtml) {
-  const a = plainText(currentHtml);
-  return !!a && a === plainText(cleanAeHtml);
+  // Whitespace and control characters carry no meaning here; Shopify and our
+  // sanitizer disagree about them around tags, so ignore them when comparing.
+  const squash = (html) => plainText(html).replace(/[\s\u0000-\u001f]+/g, '');
+  const a = squash(currentHtml);
+  return !!a && a === squash(cleanAeHtml);
 }
 
 /**
