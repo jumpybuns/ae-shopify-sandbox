@@ -447,7 +447,7 @@
                   "type": "button",
                   "name": "Button",
                   "settings": {
-                    "label": "More reverb pedals",
+                    "label": "More Reverb Pedals",
                     "link": "shopify://collections/reverb",
                     "open_in_new_tab": false,
                     "style_class": "button-custom",
@@ -700,7 +700,7 @@
                   "type": "button",
                   "name": "Button",
                   "settings": {
-                    "label": "More mod pedals",
+                    "label": "More Mod Pedals",
                     "link": "shopify://collections/filters",
                     "open_in_new_tab": false,
                     "style_class": "button-custom",
