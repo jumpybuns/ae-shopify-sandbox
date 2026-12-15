@@ -429,7 +429,7 @@
                   "name": "Button",
                   "settings": {
                     "label": "More Details",
-                    "link": "shopify://products/ly-rock-br0wne-protein-electric-guitar-overdrive-distortion-pedal-original-clone",
+                    "link": "shopify://products/gervana-xinhai-reverb-and-delay-guitar-pedal",
                     "open_in_new_tab": false,
                     "style_class": "button-custom",
                     "custom_button_background": "{{ settings.color_palette.foreground }}",
