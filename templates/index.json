@@ -953,8 +953,8 @@
                   "type": "button",
                   "name": "Button",
                   "settings": {
-                    "label": "More Mod Pedals",
-                    "link": "shopify://collections/filters",
+                    "label": "More Delay Pedals",
+                    "link": "shopify://collections/delay",
                     "open_in_new_tab": false,
                     "style_class": "button-custom",
                     "custom_button_background": "{{ settings.color_palette.color1 }}",
