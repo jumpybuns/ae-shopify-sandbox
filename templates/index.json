@@ -935,7 +935,7 @@
                   "name": "Button",
                   "settings": {
                     "label": "More Details",
-                    "link": "shopify://products/tc-electronic-june-60-legendary-stereo-chorus-with-2-button-effect",
+                    "link": "shopify://products/caline-cp-513-simon-super-delay-guitar-effect-pedal",
                     "open_in_new_tab": false,
                     "style_class": "button-custom",
                     "custom_button_background": "{{ settings.color_palette.foreground }}",
